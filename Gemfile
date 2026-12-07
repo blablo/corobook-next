@@ -23,7 +23,7 @@ gem "jbuilder"
 gem "bcrypt", "3.1.22"
 
 # Markdown rendering for text slides
-gem "commonmarker", "2.10.1"
+gem "commonmarker", "3.0.0"
 
 # Inline the mailer layout's CSS into each element at send time (email clients strip <style>),
 # and auto-generate the text part. [https://github.com/fphilipe/premailer-rails]
