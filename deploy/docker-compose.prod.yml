@@ -11,10 +11,18 @@
 
 name: corobook
 
+# Cap each container's json log at 3 x 10 MB so logs can't fill the disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
     image: postgres:16
     restart: unless-stopped
+    logging: *default-logging
     environment:
       POSTGRES_USER: corobook_next
       POSTGRES_PASSWORD: ${COROBOOK_NEXT_DATABASE_PASSWORD:?set in .env.prod}
@@ -36,6 +44,7 @@ services:
     # ports — only the edge Caddy is public; the app is reachable only on the docker networks.
     container_name: corobook-web
     restart: unless-stopped
+    logging: *default-logging
     command: bash -c "bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 80"
     environment:
       RAILS_ENV: production
@@ -59,6 +68,7 @@ services:
       context: ..
       dockerfile: Dockerfile
     restart: unless-stopped
+    logging: *default-logging
     command: bash -c "bin/jobs"
     environment:
       RAILS_ENV: production

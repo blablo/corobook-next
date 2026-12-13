@@ -38,6 +38,8 @@ restart: ## Restart the Corobook app container
 
 rebuild: ## Rebuild the image and restart Corobook (after a git pull)
 	$(APP) up -d --build
+	docker builder prune -af --filter until=24h
+	docker image prune -f
 
 logs: ## Follow Corobook app logs
 	$(APP) logs -f web
