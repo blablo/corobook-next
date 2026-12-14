@@ -44,6 +44,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # Throwaway spike: does a direct WebRTC link between two devices survive the internet dropping?
+  get "spike/webrtc" => "webrtc_spikes#show", as: :webrtc_spike
+
   get   "operator/:id"         => "operator#show",    as: :operator
   patch "operator/:id/advance" => "operator#advance", as: :operator_advance
   patch "operator/:id/back"    => "operator#back",    as: :operator_back
