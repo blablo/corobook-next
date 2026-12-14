@@ -1,4 +1,4 @@
-<div class="space-y-6" data-role="operator" data-controller="operator-clicker whiteboard"
+<div class="space-y-6" data-role="operator" data-controller="operator-clicker whiteboard connection"
      data-whiteboard-viewer-value="<%= @session.whiteboard_viewer_key %>"
      data-whiteboard-labels-value="<%= whiteboard_labels %>">
   <%# ── Header: service, live state, wall clock, exits ───────────── %>
@@ -9,6 +9,7 @@
           <span class="badge badge-soft badge-success badge-sm gap-1.5" data-role="live-indicator">
             <span class="status status-success animate-pulse" aria-hidden="true"></span><%= t("live.operator.live") %>
           </span>
+          <span class="badge badge-soft badge-warning badge-sm" hidden data-connection-target="status" data-role="offline-badge"><%= t("live.connection.offline") %></span>
         <% else %>
           <span class="badge badge-ghost badge-sm" data-role="live-indicator"><%= t("live.operator.ended") %></span>
         <% end %>
@@ -113,13 +114,15 @@
         <% end %>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4" data-role="operator-controls">
+        <div role="alert" class="alert alert-warning alert-soft basis-full" hidden
+             data-connection-target="pressFailed" data-role="press-failed"><%= t("live.connection.press_failed") %></div>
         <div class="join">
           <%= button_to t("live.operator.back"), operator_back_path(@session), method: :patch,
-                form: { data: { turbo: false, "operator-clicker-target": "back" } }, class: "btn btn-lg join-item" %>
+                form: { data: { turbo: false, "operator-clicker-target": "back", action: "connection#send" } }, class: "btn btn-lg join-item" %>
           <%= button_to t("live.operator.next"), operator_advance_path(@session), method: :patch,
-                form: { data: { turbo: false, "operator-clicker-target": "next" } }, class: "btn btn-lg btn-primary join-item px-12" %>
+                form: { data: { turbo: false, "operator-clicker-target": "next", action: "connection#send" } }, class: "btn btn-lg btn-primary join-item px-12" %>
           <%= button_to (@session.blanked ? t("live.operator.unblank") : t("live.operator.blank")), operator_blank_path(@session), method: :patch,
-                form: { data: { turbo: false, "operator-clicker-target": "blank" } },
+                form: { data: { turbo: false, "operator-clicker-target": "blank", action: "connection#send" } },
                 class: "btn btn-lg join-item #{"btn-warning" if @session.blanked}", data: { role: "blank-toggle" } %>
         </div>
         <p class="text-xs text-base-content/60 max-w-xs" data-role="clicker-hint">
@@ -180,7 +183,7 @@
                   <span class="badge badge-error badge-sm" data-role="current-item"><%= t("live.operator.now") %></span>
                 <% else %>
                   <%= button_to t("live.operator.go"), operator_goto_path(@session, set_item_id: item.id), method: :patch,
-                        class: "btn btn-ghost btn-sm", form: { data: { turbo: false } } %>
+                        class: "btn btn-ghost btn-sm", form: { data: { turbo: false, action: "connection#send" } } %>
                 <% end %>
               </li>
             <% end %>

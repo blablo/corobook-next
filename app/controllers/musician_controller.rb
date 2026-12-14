@@ -1,4 +1,6 @@
 class MusicianController < ApplicationController
+  include LiveFrameResync
+
   # Public follower view — no sign-in. Gated solely by the musician token.
   skip_before_action :set_current_user, raise: false
   layout "follower"
@@ -6,6 +8,7 @@ class MusicianController < ApplicationController
   # Per-run link (/m/:token): only valid while that live session is active.
   def show
     @session = LiveSession.active.find_by!(musician_token: params[:token])
+    @frame_path = musician_frame_path(params[:token], chart_params)
     load_chart(@session.service_set)
   rescue ActiveRecord::RecordNotFound
     not_found
@@ -17,13 +20,30 @@ class MusicianController < ApplicationController
   def service
     service_set = ServiceSet.find_by!(musician_token: params[:token])
     @session = service_set.active_live_session
+    @frame_path = service_musician_frame_path(params[:token], chart_params)
     load_chart(service_set)
     render :show
   rescue ActiveRecord::RecordNotFound
     not_found
   end
 
+  def frame
+    render_musician_frame(LiveSession.active.find_by(musician_token: params[:token]))
+  end
+
+  def service_frame
+    render_musician_frame(ServiceSet.find_by(musician_token: params[:token])&.active_live_session)
+  end
+
   private
+
+  # The musician's key and capo, so a resync renders the frame the way this page shows it.
+  def chart_params = request.query_parameters.slice("key", "semitones", "capo")
+
+  def render_musician_frame(session)
+    render_live_frame(session, "live/musician_frame",
+                      target_key: params[:key], semitones: params[:semitones].to_i, capo: params[:capo].presence)
+  end
 
   def load_chart(service_set)
     @service_set = service_set

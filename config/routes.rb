@@ -56,14 +56,19 @@ Rails.application.routes.draw do
   get   "p/:token"         => "projector#show",    as: :projector
   patch "p/:token/advance" => "projector#advance", as: :projector_advance
   patch "p/:token/back"    => "projector#back",    as: :projector_back
+  # The current frame as a Turbo Stream: followers re-fetch it to catch up after a dropped connection.
+  get   "p/:token/frame"   => "projector#frame",   as: :projector_frame
   # Speaker view (the pastor's tablet): Next/Back, whiteboard and drawing on the slide.
   # Token-gated like the projector; the drawing itself goes over WhiteboardChannel.
   get   "s/:token"         => "speaker#show",      as: :speaker
   patch "s/:token/advance" => "speaker#advance",   as: :speaker_advance
   patch "s/:token/back"    => "speaker#back",      as: :speaker_back
+  get   "s/:token/frame"   => "speaker#frame",     as: :speaker_frame
   get "m/:token" => "musician#show",  as: :musician
+  get "m/:token/frame" => "musician#frame", as: :musician_frame
   # Permanent per-service musician link (emailed to the band): follows live when the service is live.
   get "m/s/:token" => "musician#service", as: :service_musician
+  get "m/s/:token/frame" => "musician#service_frame", as: :service_musician_frame
 
   get "reports/usage" => "reports#usage", as: :usage_report
 
@@ -100,9 +105,8 @@ Rails.application.routes.draw do
     end
   end
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # Keeps a saved copy of the musician chart for when the church loses internet (app/views/pwa).
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }
 
   # Defines the root path route ("/")
   # root "posts#index"
