@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html data-theme="light">
+  <head>
+    <title>WebRTC link test · Corobook</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="min-h-screen bg-base-200 text-base-content">
+    <main class="mx-auto max-w-3xl space-y-4 p-4">
+      <h1 class="text-2xl font-bold">WebRTC link test</h1>
+
+      <% if @room.nil? %>
+        <div class="card card-border bg-base-100">
+          <div class="card-body">
+            <h2 class="card-title">How to run the test</h2>
+            <ol class="list-decimal space-y-1 pl-5">
+              <li>On the operator laptop, start a test as the host.</li>
+              <li>On one or more phones or the projector machine, scan the QR code. All devices must be on the church WiFi.</li>
+              <li>Wait until every device shows <span class="badge badge-sm badge-success">connected</span> and a route. Press <b>Send slide</b> to check it arrives.</li>
+              <li>Unplug the router's internet cable (keep the WiFi on). The server badge turns red after a few seconds.</li>
+              <li>Keep pressing <b>Send slide</b>. If the slide number still changes on the phones, the direct link survived.</li>
+              <li>Also try locking a phone for a minute, then unlocking it.</li>
+              <li>Press <b>Copy log</b> on each device and send the logs.</li>
+            </ol>
+            <p class="text-sm opacity-70">Run it once with STUN off and once with STUN on. STUN lets the browser also try a route through the router's public address, which is the route that can die with the internet.</p>
+          </div>
+        </div>
+
+        <div class="card card-border bg-base-100">
+          <div class="card-body">
+            <h2 class="card-title">Start as the host</h2>
+            <%= form_with url: webrtc_spike_path, method: :get, local: true, class: "space-y-3" do %>
+              <%= hidden_field_tag :room, @new_room %>
+              <%= hidden_field_tag :role, "host" %>
+              <label class="label"><%= check_box_tag :stun, "1", false, class: "checkbox" %> Use a public STUN server</label>
+              <div><%= submit_tag "Start test", name: nil, class: "btn btn-primary" %></div>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="card card-border bg-base-100">
+          <div class="card-body">
+            <h2 class="card-title">Join with a code</h2>
+            <%= form_with url: webrtc_spike_path, method: :get, local: true, class: "flex flex-wrap items-center gap-2" do %>
+              <%= hidden_field_tag :role, "peer" %>
+              <%= text_field_tag :room, nil, class: "input", placeholder: "Room code", autocomplete: "off", autocapitalize: "none" %>
+              <%= submit_tag "Join", name: nil, class: "btn" %>
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <div class="space-y-4" data-controller="webrtc-spike"
+             data-webrtc-spike-room-value="<%= @room %>"
+             data-webrtc-spike-role-value="<%= @role %>"
+             data-webrtc-spike-stun-value="<%= @stun %>">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-primary"><%= @role == "host" ? "Host (operator)" : "Device (screen)" %></span>
+            <span class="badge badge-ghost">Room <%= @room %></span>
+            <span class="badge badge-ghost">STUN <%= @stun ? "on" : "off" %></span>
+            <span class="badge badge-warning" data-webrtc-spike-target="server">Server: connecting</span>
+          </div>
+
+          <% if @role == "host" %>
+            <div class="card card-border bg-base-100">
+              <div class="card-body flex-row flex-wrap items-center gap-6">
+                <%= qr_svg(@join_url, size: 180) %>
+                <div class="space-y-3">
+                  <p class="text-sm break-all"><%= link_to @join_url, @join_url, class: "link" %></p>
+                  <div class="text-5xl font-bold" data-webrtc-spike-target="slide">0</div>
+                  <button type="button" class="btn btn-primary btn-lg" data-action="webrtc-spike#sendSlide">Send slide</button>
+                </div>
+              </div>
+            </div>
+          <% else %>
+            <div class="card card-border bg-base-100">
+              <div class="card-body items-center text-center">
+                <p class="text-sm opacity-70">Slide</p>
+                <div class="text-8xl font-bold" data-webrtc-spike-target="slide">0</div>
+                <button type="button" class="btn btn-lg" disabled data-webrtc-spike-target="next" data-action="webrtc-spike#pressNext">Next</button>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="card card-border bg-base-100">
+            <div class="card-body">
+              <h2 class="card-title">Direct links</h2>
+              <div class="overflow-x-auto">
+                <table class="table table-sm">
+                  <thead>
+                    <tr><th>Device</th><th>Link</th><th>Channel</th><th>Route</th><th>Last heard</th><th>Round trip</th><th>Messages</th></tr>
+                  </thead>
+                  <tbody data-webrtc-spike-target="peers"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-border bg-base-100">
+            <div class="card-body">
+              <div class="flex items-center justify-between">
+                <h2 class="card-title">Log</h2>
+                <button type="button" class="btn btn-sm" data-action="webrtc-spike#copyLog">Copy log</button>
+              </div>
+              <pre class="max-h-80 overflow-auto rounded bg-base-200 p-2 text-xs" data-webrtc-spike-target="log"></pre>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </main>
+  </body>
+</html>
