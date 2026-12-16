@@ -2,7 +2,8 @@
     still renders, without the live Now/Next bar or the current-row highlight. %>
 <%= turbo_stream_from [ @session, :musician ] if @session %>
 <div class="musician-root" data-theme="light" data-role="musician-root"
-     data-controller="header-reveal<%= ' musician-follow' if @session %>">
+     data-controller="header-reveal offline-copy<%= ' musician-follow connection' if @session %>"
+     <% if @session %>data-connection-url-value="<%= @frame_path %>"<% end %>>
 
   <%# ── Top bar: one slim line; it and the Now band slide away while reading down ── %>
   <div class="musician-topbar">
@@ -10,9 +11,10 @@
     <div class="flex items-center gap-2 shrink-0 text-xs text-base-content/60">
       <% if @service_set.service_date %><span class="hidden sm:inline"><%= @service_set.service_date.strftime(t("live.musician.date_format")) %></span><% end %>
       <% if @session %>
-        <span class="badge badge-soft badge-success badge-sm gap-1.5">
+        <span class="badge badge-soft badge-success badge-sm gap-1.5" data-connection-target="online">
           <span class="status status-success animate-pulse" aria-hidden="true"></span><%= t("live.musician.live") %>
         </span>
+        <span class="badge badge-soft badge-warning badge-sm" hidden data-connection-target="status" data-role="offline-badge"><%= t("live.connection.offline") %></span>
       <% end %>
     </div>
   </div>

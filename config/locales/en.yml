@@ -716,6 +716,9 @@ en:
       close: "Close"
       copied: "Copied"
       stop_whiteboard: "Stop whiteboard"
+    connection:
+      offline: "Offline · not synced"
+      press_failed: "No internet. That press may not have reached the screens. Check the connection and press again."
     speaker:
       title: "Speaker"
       whiteboard: "Whiteboard"

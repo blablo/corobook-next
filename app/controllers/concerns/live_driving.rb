@@ -10,6 +10,7 @@ module LiveDriving
   extend ActiveSupport::Concern
 
   included do
+    include LiveFrameResync
     class_attribute :driving_token, instance_writer: false
     skip_before_action :verify_authenticity_token, only: %i[advance back], raise: false
   end
@@ -21,6 +22,12 @@ module LiveDriving
 
   def advance = drive(:next)
   def back = drive(:back)
+
+  # Both screens show the projector frame.
+  def frame
+    session = LiveSession.active.find_by(driving_token => params[:token])
+    render_live_frame(session, "live/projector_frame")
+  end
 
   private
 

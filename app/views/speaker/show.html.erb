@@ -6,13 +6,15 @@
 %>
 <%= turbo_stream_from [ @session, :projector ] %>
 <div class="speaker-root mx-auto max-w-4xl p-3 sm:p-5 space-y-3" data-role="speaker"
-     data-controller="whiteboard"
+     data-controller="whiteboard connection"
+     data-connection-url-value="<%= speaker_frame_path(@session.speaker_token) %>"
      data-whiteboard-speaker-value="<%= @session.speaker_token %>"
      data-whiteboard-labels-value="<%= whiteboard_labels %>">
   <header class="flex flex-wrap items-center justify-between gap-2">
     <div class="min-w-0 space-y-1">
       <div class="text-xs text-base-content/60 truncate"><%= t("live.speaker.title") %> · <%= @session.service_set.name %></div>
       <span class="badge badge-soft badge-ghost" data-whiteboard-target="status" data-role="speaker-status"><%= t("live.whiteboard.connecting") %></span>
+      <span class="badge badge-soft badge-warning" hidden data-connection-target="status" data-role="offline-badge"><%= t("live.connection.offline") %></span>
     </div>
     <button type="button" class="btn btn-error" hidden data-whiteboard-target="stop" data-action="whiteboard#stopDrawing"
             data-role="speaker-stop"><%= t("live.whiteboard.stop_board") %></button>

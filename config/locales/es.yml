@@ -719,6 +719,9 @@ es:
       close: "Cerrar"
       copied: "Copiado"
       stop_whiteboard: "Quitar pizarra"
+    connection:
+      offline: "Sin conexión · no sincronizado"
+      press_failed: "Sin internet. Es posible que ese clic no haya llegado a las pantallas. Revisa la conexión y vuelve a intentarlo."
     speaker:
       title: "Orador"
       whiteboard: "Pizarra"
