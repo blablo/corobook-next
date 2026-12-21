@@ -58,6 +58,10 @@ services:
       # TLS terminates at the shared Caddy; trust its forwarded proto so force_ssl doesn't loop.
       RAILS_ASSUME_SSL: "true"
       RAILS_SERVE_STATIC_FILES: "true"
+    # Uploaded images (Active Storage, Disk service at /rails/storage). Without a volume they live
+    # in the container's own layer and vanish every time `make rebuild` recreates it.
+    volumes:
+      - storage_data:/rails/storage
     networks: [ internal, edge ]
     depends_on:
       postgres:
@@ -79,6 +83,9 @@ services:
       MAIL_DOMAIN: ${MAIL_DOMAIN:-example.com}
       MAIL_FROM: ${MAIL_FROM:-Corobook <no-reply@example.com>}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+    # Same uploads as web, so background jobs (image analysis, PDF imports) can read the files.
+    volumes:
+      - storage_data:/rails/storage
     networks: [ internal ]
     depends_on:
       postgres:
@@ -92,3 +99,4 @@ networks:
 
 volumes:
   pg_data:
+  storage_data:
