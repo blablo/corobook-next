@@ -8,6 +8,15 @@ import { cable } from "@hotwired/turbo-rails"
 const STUN = [ { urls: "stun:stun.l.google.com:19302" } ]
 const LIVE = [ "new", "connecting", "connected", "disconnected" ]
 
+// "candidate:1 1 udp 2122260223 192.168.1.20 54321 typ host ..." -> "host 192.168.1.20:54321 udp".
+// A "host" address ending in .local is a browser-hidden name the other device must look up over mDNS.
+function describeCandidate(candidate) {
+  const parts = String(candidate?.candidate || "").split(" ")
+  const type = parts[parts.indexOf("typ") + 1]
+  if (parts.length < 8 || !type) return "(empty)"
+  return `${type} ${parts[4]}:${parts[5]} ${parts[2].toLowerCase()}`
+}
+
 export default class extends Controller {
   static values = { room: String, role: String, stun: Boolean }
   static targets = [ "server", "peers", "log", "slide", "next" ]
@@ -85,6 +94,7 @@ export default class extends Controller {
         await link.pc.setRemoteDescription(payload)
         this.flushIce(link)
       } else if (kind === "ice") {
+        this.log(`${from}: their address ${describeCandidate(payload)}`)
         if (link.pc.remoteDescription) await link.pc.addIceCandidate(payload)
         else link.pendingIce.push(payload)
       }
@@ -117,13 +127,20 @@ export default class extends Controller {
   }
 
   flushIce(link) {
-    link.pendingIce.splice(0).forEach((c) => link.pc.addIceCandidate(c).catch(() => {}))
+    link.pendingIce.splice(0).forEach((c) => link.pc.addIceCandidate(c)
+      .catch((error) => this.log(`${link.id}: could not use address ${describeCandidate(c)}: ${error.message}`)))
   }
 
   newLink(remoteId) {
     const pc = new RTCPeerConnection({ iceServers: this.stunValue ? STUN : [] })
     const link = { id: remoteId, pc, dc: null, received: 0, lastSeen: null, rtt: null, route: "—", pendingIce: [] }
-    pc.onicecandidate = (event) => event.candidate && this.send("ice", remoteId, event.candidate.toJSON())
+    pc.onicecandidate = (event) => {
+      if (!event.candidate) return this.log(`${remoteId}: done listing my addresses`)
+      const candidate = event.candidate.toJSON()
+      this.log(`${remoteId}: my address ${describeCandidate(candidate)}`)
+      this.send("ice", remoteId, candidate)
+    }
+    pc.oniceconnectionstatechange = () => this.log(`${remoteId}: ICE ${pc.iceConnectionState}`)
     pc.onconnectionstatechange = () => { this.log(`${remoteId}: link ${pc.connectionState}`); this.render() }
     this.links.set(remoteId, link)
     return link
