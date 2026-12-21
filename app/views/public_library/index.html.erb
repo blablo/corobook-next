@@ -1,0 +1,30 @@
+<% content_for :title, t("public_library.title", church: @church.name) %>
+
+<div class="mx-auto max-w-3xl px-4 sm:px-6 py-8 space-y-6" data-role="public-library">
+  <header>
+    <h1 class="text-2xl sm:text-3xl font-semibold"><%= @church.name %></h1>
+    <p class="text-base-content/60 mt-1"><%= t("public_library.subtitle") %></p>
+  </header>
+
+  <%= form_with url: public_library_path(@church.subdomain), method: :get, class: "flex gap-2" do %>
+    <label class="input grow">
+      <%= search_field_tag :q, @query, placeholder: t("public_library.search"), class: "grow", autocomplete: "off" %>
+    </label>
+    <%= submit_tag t("public_library.search_button"), name: nil, class: "btn btn-primary" %>
+  <% end %>
+
+  <% if @songs.empty? %>
+    <p class="text-base-content/60" data-role="public-empty"><%= t("public_library.empty") %></p>
+  <% else %>
+    <ul class="list bg-base-100 rounded-box border border-base-300" data-role="public-songs">
+      <% @songs.each do |song| %>
+        <li class="list-row p-0">
+          <%= link_to public_library_song_path(@church.subdomain, song), class: "flex items-baseline justify-between gap-4 w-full px-4 py-3 hover:bg-base-200" do %>
+            <span class="font-medium truncate"><%= song.title %></span>
+            <span class="text-sm text-base-content/60 truncate"><%= song.author %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

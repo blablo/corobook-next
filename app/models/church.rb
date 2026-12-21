@@ -96,6 +96,10 @@ class Church < ApplicationRecord
             exclusion: { in: RESERVED_SUBDOMAINS, message: "is reserved" },
             allow_blank: true
 
+  # The public library lives at /c/:subdomain, so publishing needs a subdomain to address it by.
+  validates :subdomain, presence: { message: "must be set before publishing your song library" },
+                        if: :public_library?
+
   # Normalize to a clean lowercase label before validation; blank becomes nil (unset).
   before_validation :normalize_subdomain
 

@@ -786,6 +786,10 @@ es:
       copy_link: "Copiar enlace"
       copy: "Copiar"
       save: "Guardar ajustes"
+      public_library_heading: "Biblioteca pública de canciones"
+      public_library_intro: "Permite que cualquiera lea tus canciones, con letra y acordes, sin iniciar sesión. Las diapositivas y los servicios siguen privados. Desactivado por defecto."
+      public_library_label: "Hacer pública nuestra biblioteca de canciones"
+      public_library_needs_subdomain: "Primero define un subdominio arriba. Forma parte de la dirección pública."
     projection:
       title: "Ajustes de proyección de canciones"
       heading: "Proyección de canciones"
@@ -901,3 +905,11 @@ es:
       musician_cta: "Abrir la vista de la banda"
       musician_hint: "Úsala para ensayar durante la semana. Cuando el servicio esté en vivo, el mismo enlace sigue al proyector. No necesitas iniciar sesión."
       preview_html: "¿Tienes sesión en Corobook? %{link}."
+
+  public_library:
+    title: "Canciones de %{church}"
+    subtitle: "Biblioteca de canciones"
+    search: "Buscar canciones"
+    search_button: "Buscar"
+    empty: "No se encontraron canciones."
+    back: "← %{church}"

@@ -36,7 +36,7 @@ class SettingsController < ApplicationController
 
   def settings_params
     params.require(:church).permit(
-      :subdomain,
+      :subdomain, :public_library,
       :projector_bg_color, :projector_text_color,
       :projector_bg_type, :projector_bg_color2, :projector_bg_gradient_angle,
       :projector_lyric_case, :projector_title_case,
