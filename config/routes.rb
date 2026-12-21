@@ -66,8 +66,8 @@ Rails.application.routes.draw do
   get "m/s/:token" => "musician#service", as: :service_musician
 
   # Read-only public song library, opt-in per church (churches.public_library). Addressed by subdomain.
-  get "c/:church_slug"              => "public_library#index", as: :public_library
-  get "c/:church_slug/songs/:id"    => "public_library#show",  as: :public_library_song
+  get "church/:church_slug"         => "public_library#index", as: :public_library
+  get "church/:church_slug/songs/:id" => "public_library#show",  as: :public_library_song
 
   get "reports/usage" => "reports#usage", as: :usage_report
 

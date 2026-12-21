@@ -96,7 +96,7 @@ class Church < ApplicationRecord
             exclusion: { in: RESERVED_SUBDOMAINS, message: "is reserved" },
             allow_blank: true
 
-  # The public library lives at /c/:subdomain, so publishing needs a subdomain to address it by.
+  # The public library lives at /church/:subdomain, so publishing needs a subdomain to address it by.
   validates :subdomain, presence: { message: "must be set before publishing your song library" },
                         if: :public_library?
 
