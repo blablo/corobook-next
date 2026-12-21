@@ -783,6 +783,10 @@ en:
       copy_link: "Copy link"
       copy: "Copy"
       save: "Save settings"
+      public_library_heading: "Public song library"
+      public_library_intro: "Let anyone read your songs, with lyrics and chords, without signing in. Slides and sets stay private. Off by default."
+      public_library_label: "Make our song library public"
+      public_library_needs_subdomain: "Set a subdomain above first. It becomes part of the public address."
     projection:
       title: "Song projection settings"
       heading: "Song projection"
@@ -898,3 +902,11 @@ en:
       musician_cta: "Open the band view"
       musician_hint: "Use it to rehearse during the week. When the service goes live, the same link follows along with the projector. No sign-in needed."
       preview_html: "Signed in to Corobook? %{link}."
+
+  public_library:
+    title: "%{church} songs"
+    subtitle: "Song library"
+    search: "Search songs"
+    search_button: "Search"
+    empty: "No songs found."
+    back: "← %{church}"

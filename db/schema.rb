@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -78,6 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_150000) do
     t.integer "projector_font_size"
     t.integer "projector_min_font_size"
     t.bigint "default_template_id"
+    t.boolean "public_library", default: false, null: false
     t.index ["default_template_id"], name: "index_churches_on_default_template_id"
     t.index ["subdomain"], name: "index_churches_on_subdomain", unique: true, where: "(subdomain IS NOT NULL)"
     t.check_constraint "projector_bg_gradient_angle >= 0 AND projector_bg_gradient_angle <= 360", name: "churches_projector_bg_gradient_angle_check"
