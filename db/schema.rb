@@ -229,11 +229,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_200000) do
     t.index ["church_id", "title"], name: "index_text_slides_on_church_id_and_title"
     t.index ["set_id"], name: "index_text_slides_on_set_id"
     t.index ["tags"], name: "index_text_slides_on_tags", using: :gin
-    t.check_constraint "auto_advance_seconds IS NULL OR auto_advance_seconds >= 2 AND auto_advance_seconds <= 600", name: "text_slides_auto_advance_seconds_range"
     t.check_constraint "bg_gradient_angle >= 0 AND bg_gradient_angle <= 360", name: "text_slides_bg_gradient_angle_check"
+    t.check_constraint "auto_advance_seconds IS NULL OR auto_advance_seconds >= 2 AND auto_advance_seconds <= 600", name: "text_slides_auto_advance_seconds_range"
     t.check_constraint "bg_type::text = ANY (ARRAY['solid'::character varying::text, 'gradient'::character varying::text, 'image'::character varying::text])", name: "text_slides_bg_type_check"
     t.check_constraint "font_size IS NULL OR font_size >= 10 AND font_size <= 200", name: "text_slides_font_size_check"
-    t.check_constraint "line_height IS NULL OR (line_height::text = ANY (ARRAY['1.0'::character varying::text, '1.15'::character varying::text, '1.5'::character varying::text, '2.0'::character varying::text]))", name: "text_slides_line_height_check"
+    t.check_constraint "line_height IS NULL OR (line_height::text = ANY (ARRAY['1.0'::character varying, '1.15'::character varying, '1.5'::character varying, '2.0'::character varying]::text[]))", name: "text_slides_line_height_check"
     t.check_constraint "text_align::text = ANY (ARRAY['left'::character varying::text, 'center'::character varying::text, 'right'::character varying::text])", name: "text_slides_text_align_check"
     t.check_constraint "vertical_align::text = ANY (ARRAY['top'::character varying::text, 'center'::character varying::text, 'bottom'::character varying::text])", name: "text_slides_vertical_align_check"
   end
